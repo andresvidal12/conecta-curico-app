@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Conecta Curicó - Red de Fidelización Local</title>
+    <!-- Tailwind CSS vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        html, body {
+            background-color: #f1f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 28rem; /* max-w-md */
+            margin: 0 auto;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            min-height: 100dvh;
+            height: 100vh;
+            height: 100dvh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            overflow-y: hidden;
+            box-shadow: 0 20px 50px rgba(15, 41, 74, 0.14);
+        }
+        /* Ocultar barras de desplazamiento manteniendo scroll fluido */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+        /* Animaciones suaves */
+        .fade-in {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Simulador de Escáner QR */
+        .scanner-frame {
+            position: relative;
+            width: 225px;
+            max-width: 68vw;
+            height: 225px;
+            max-height: 68vw;
+            border-radius: 28px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.72) 100%);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.65);
+        }
+        .scanner-line {
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #10b981, #34d399, #10b981, transparent);
+            box-shadow: 0 0 16px #10b981, 0 0 32px #10b981;
+            position: absolute;
+            top: 0;
+            animation: scanMove 2.2s ease-in-out infinite;
+        }
+        @keyframes scanMove {
+            0% { top: 6%; opacity: 0.25; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 94%; opacity: 0.25; }
+        }
+        .scanner-corner {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            border-color: #10b981;
+            border-style: solid;
+        }
+        .tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-top-left-radius: 26px; }
+        .tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-top-right-radius: 26px; }
+        .bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 26px; }
+        .br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 26px; }
+
+        /* Animación de Modales */
+        .modal-sheet {
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-sheet.active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <div class="app-shell w-full max-w-md mx-auto min-h-screen overflow-x-hidden">
+        
+        <!-- ============================================================== -->
+        <!-- CABECERA GLOBAL (LOGO SVG INLINE + SELECTOR DE MODO)           -->
+        <!-- ============================================================== -->
+        <header id="main-header" class="bg-[#0F294A] text-white px-5 pt-5 pb-4 rounded-b-[2rem] shadow-lg z-20 shrink-0 transition-all duration-300 w-full">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Logotipo Oficial Vectorial Incrustado (100% Autónomo) -->
+                    <div class="bg-white p-1.5 rounded-2xl shadow-md shrink-0 flex items-center justify-center w-12 h-12">
+                        <svg viewBox="0 0 120 135" class="w-10 h-10" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Conecta Curicó">
+                            <!-- Pin de ubicación azul marino #0F294A -->
+                            <path d="M60 6C31.3 6 8 29.3 8 58c0 35.8 45.4 67.3 47.4 68.6 2.8 1.9 6.4 1.9 9.2 0C66.6 125.3 112 93.8 112 58 112 29.3 88.7 6 60 6zm0 78c-15.5 0-28-12.5-28-28s12.5-28 28-28 28 12.5 28 28-12.5 28-28 28z" fill="#0F294A"/>
+                            <!-- Fondo interior blanco -->
+                            <circle cx="60" cy="56" r="29" fill="#ffffff"/>
+                            <!-- Mitad izquierda del corazón en Naranja #F97316 -->
+                            <path d="M60 77.5C59 76.7 39 61.8 39 48.8c0-6.8 5.2-12.3 11.7-12.3 3.9 0 7.4 1.9 9.3 4.9v36.1z" fill="#F97316"/>
+                            <!-- Mitad derecha del corazón en Verde #10B981 -->
+                            <path d="M60 77.5c1-.8 21-15.7 21-28.7 0-6.8-5.2-12.3-11.7-12.3-3.9 0-7.4 1.9-9.3 4.9v36.1z" fill="#10B981"/>
+                            <!-- Corazón interior blanco para efecto trazo limpio -->
+                            <path d="M60 71.2C53.2 65.6 44.5 57.4 44.5 49c0-3.8 2.9-6.8 6.5-6.8 2.6 0 4.9 1.5 6.1 3.8l2.9 5.4 2.9-5.4c1.2-2.3 3.5-3.8 6.1-3.8 3.6 0 6.5 3 6.5 6.8 0 8.4-8.7 16.6-15.5 22.2z" fill="#ffffff"/>
+                            <!-- Nodo 1: Superior derecho (Verde #10B981) -->
+                            <line x1="69" y1="45" x2="94" y2="23" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="69" y1="45" x2="94" y2="23" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="69" cy="45" r="4" fill="#10B981"/>
+                            <circle cx="94" cy="23" r="7.5" fill="#ffffff"/>
+                            <circle cx="94" cy="23" r="5.5" fill="#10B981"/>
+                            <!-- Nodo 2: Inferior derecho (Verde #10B981) -->
+                            <line x1="74" y1="64" x2="97" y2="83" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="74" y1="64" x2="97" y2="83" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="74" cy="64" r="4" fill="#10B981"/>
+                            <circle cx="97" cy="83" r="7.5" fill="#ffffff"/>
+                            <circle cx="97" cy="83" r="5.5" fill="#10B981"/>
+                            <!-- Nodo 3: Inferior izquierdo (Naranja #F97316) -->
+                            <line x1="44" y1="62" x2="23" y2="78" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="44" y1="62" x2="23" y2="78" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="44" cy="62" r="4" fill="#F97316"/>
+                            <circle cx="23" cy="78" r="7" fill="#ffffff"/>
+                            <circle cx="23" cy="78" r="5" fill="#F97316"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-xl font-black tracking-tight leading-tight text-white truncate">Conecta Curicó</h1>
+                        <p class="text-[11px] font-semibold text-emerald-300 tracking-wide uppercase truncate">Red de Fidelización Local</p>
+                    </div>
+                </div>
+                <button onclick="showToast('Red local activa: 4 comercios asociados en Curicó', 'info')" class="bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition active:scale-95 shrink-0 relative" aria-label="Estado de la red">
+                    <i class="ph-bold ph-bell text-lg text-white"></i>
+                    <span class="w-2 h-2 bg-orange-500 rounded-full absolute top-2 right-2.5"></span>
+                </button>
+            </div>
+
+            <!-- Selector Superior Tipo Pill: Modo Cliente / Modo Comercio -->
+            <div id="mode-toggle-container" class="bg-[#091a30] p-1 rounded-2xl flex w-full border border-white/10">
+                <button id="btn-mode-cliente" onclick="switchMode('cliente')" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-white text-[#0F294A] shadow-sm flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-user-circle text-base text-orange-500"></i>
+                    <span>Modo Cliente</span>
+                </button>
+                <button id="btn-mode-comercio" onclick="switchMode('comercio')" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-300 hover:text-white flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-storefront text-base text-emerald-400"></i>
+                    <span>Modo Comercio</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ============================================================== -->
+        <!-- ÁREA DE CONTENIDO PRINCIPAL                                    -->
+        <!-- ============================================================== -->
+        <main class="flex-1 overflow-y-auto overflow-x-hidden pb-28 w-full">
+            
+            <!-- ========================================================== -->
+            <!-- PESTAÑA 1: INICIO (CONTIENE MODO CLIENTE Y MODO COMERCIO)   -->
+            <!-- ========================================================== -->
+            <section id="view-inicio" class="p-4 sm:p-5 block fade-in w-full">
+                
+                <!-- 1A. VISTA INICIO -> MODO CLIENTE -->
+                <div id="panel-cliente" class="space-y-6 block w-full">
+                    
+                    <!-- Saludo y Tarjeta Resumen de Saldos Independientes por Comercio -->
+                    <div class="bg-gradient-to-br from-[#0F294A] via-[#163a66] to-[#1e4d85] rounded-3xl p-5 text-white shadow-xl relative overflow-hidden border border-white/10">
+                        <div class="absolute -right-6 -bottom-6 opacity-10 pointer-events-none">
+                            <i class="ph-fill ph-wallet text-[130px]"></i>
+                        </div>
+                        <div class="flex justify-between items-start gap-2 mb-4">
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">Hola, Gino 👋</h2>
+                                <p class="text-xs font-semibold text-emerald-300 mt-0.5">Tus saldos por comercio (puntos independientes)</p>
+                            </div>
+                            <span class="bg-orange-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg shadow-sm shrink-0">
+                                Curicó Centro
+                            </span>
+                        </div>
+
+                        <!-- Desglose de 4 Saldos Separados e Intransferibles -->
+                        <div id="client-balances-summary" class="grid grid-cols-2 gap-2.5 relative z-10">
+                            <!-- Renderizado dinámicamente desde JS -->
+                        </div>
+
+                        <!-- Nota Informativa Breve -->
+                        <div class="mt-4 pt-3 border-t border-white/15 flex items-start gap-2 text-[11px] text-slate-200 leading-snug relative z-10">
+                            <i class="ph-fill ph-info text-emerald-400 text-sm shrink-0 mt-0.5"></i>
+                            <span>Los puntos son independientes por comercio y no se transfieren entre Pymes. Acumulas 10 pts por cada $1.000 de compra.</span>
+                        </div>
+                    </div>
+
+                    <!-- Listado de Comercios en tu Sector -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3.5">
+                            <h3 class="text-slate-800 font-extrabold text-lg flex items-center gap-2">
+                                <i class="ph-fill ph-storefront text-orange-500 text-xl"></i>
+                                <span>Comercios en tu sector</span>
+                            </h3>
+                            <span class="text-xs font-bold text-slate-400">4 locales</span>
+                        </div>
+                        
+                        <div id="merchant-cards-list" class="space-y-3.5">
+                            <!-- Tarjetas clicables renderizadas dinámicamente desde JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1B. VISTA INICIO -> MODO COMERCIO -->
+                <div id="panel-comercio" class="space-y-6 hidden w-full">
+                    
+                    <!-- Encabezado Identificador del Local -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="bg-orange-100 text-orange-600 p-2.5 rounded-xl shrink-0">
+                                <i class="ph-fill ph-bread text-2xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Comercio Activo</p>
+                                <h2 class="font-extrabold text-slate-800 text-base truncate">Panadería San Francisco</h2>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">
+                            En línea
+                        </span>
+                    </div>
+
+                    <!-- Métricas de Hoy (3 indicadores claros) -->
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 mb-3 text-base flex items-center gap-2">
+                            <i class="ph-fill ph-chart-line-up text-[#0F294A] text-xl"></i>
+                            <span>Métricas de Hoy</span>
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-white rounded-2xl p-3 text-center border border-slate-200/80 shadow-sm">
+                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-lg bg-indigo-50 text-[#0F294A] flex items-center justify-center">
+                                    <i class="ph-fill ph-coins text-lg"></i>
+                                </div>
+                                <p class="text-xl sm:text-2xl font-black text-[#0F294A] leading-none">450</p>
+                                <p class="text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-1 leading-tight">450 Pts. Otorgados</p>
+                            </div>
+                            <div class="bg-white rounded-2xl p-3 text-center border border-slate-200/80 shadow-sm">
+                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i class="ph-fill ph-users-three text-lg"></i>
+                                </div>
+                                <p class="text-xl sm:text-2xl font-black text-emerald-600 leading-none">18</p>
+                                <p class="text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-1 leading-tight">18 Clientes Frecuentes</p>
+                            </div>
+                            <div class="bg-white rounded-2xl p-3 text-center border border-slate-200/80 shadow-sm">
+                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
+                                    <i class="ph-fill ph-ticket text-lg"></i>
+                                </div>
+                                <p class="text-xl sm:text-2xl font-black text-orange-600 leading-none">7</p>
+                                <p class="text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-1 leading-tight">7 Beneficios Canjeados</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gestor de Recompensas del Local -->
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-4 gap-2">
+                            <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                                <i class="ph-fill ph-gift text-orange-500 text-xl shrink-0"></i>
+                                <span>Recompensas del Local</span>
+                            </h3>
+                            <span id="merchant-rewards-count" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">3 activas</span>
+                        </div>
+                        
+                        <ul id="merchant-rewards-list" class="space-y-3 mb-4">
+                            <!-- Renderizado dinámico de recompensas editables -->
+                        </ul>
+                        
+                        <button onclick="openRewardFormModal()" class="w-full bg-[#0F294A] hover:bg-[#163a66] text-white font-bold py-3.5 rounded-2xl transition active:scale-95 flex items-center justify-center gap-2 shadow-md">
+                            <i class="ph-bold ph-plus-circle text-lg text-emerald-400"></i>
+                            <span>Agregar Nuevo Beneficio</span>
+                        </button>
+                    </div>
+
+                    <!-- Panel Planes Conecta Curicó (Piloto, Básico $12.990 y Pro $17.990) -->
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-2 gap-2">
+                            <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2 min-w-0">
+                                <i class="ph-fill ph-crown text-amber-500 text-xl shrink-0"></i>
+                                <span class="truncate">Planes Conecta Curicó</span>
+                            </h3>
+                            <span class="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full uppercase shrink-0">Suscripciones</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">Selecciona o simula el plan de suscripción de tu comercio dentro de la red local:</p>
+
+                        <div class="space-y-4">
+                            <!-- Plan 1: Validación / Piloto ($0 / mes) -->
+                            <div id="plan-card-piloto" class="border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-4 relative transition-all">
+                                <span id="badge-plan-piloto" class="absolute -top-2.5 right-4 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm">
+                                    Plan Actual Piloto
+                                </span>
+                                <div class="flex justify-between items-start gap-2 mb-2">
+                                    <div class="min-w-0">
+                                        <h4 class="font-extrabold text-slate-800 text-sm sm:text-base">Plan Validación / Piloto</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5">Etapa inicial de validación</p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <span class="text-2xl font-black text-emerald-600">$0</span>
+                                        <span class="block text-[10px] text-slate-500 font-bold">/ mes</span>
+                                    </div>
+                                </div>
+                                <ul class="text-xs text-slate-600 space-y-1.5 mt-3 pt-3 border-t border-emerald-200/70">
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-emerald-600 mt-0.5 shrink-0"></i>
+                                        <span>Adhesión gratuita etapa inicial</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-emerald-600 mt-0.5 shrink-0"></i>
+                                        <span>Registro QR básico en mostrador</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-emerald-600 mt-0.5 shrink-0"></i>
+                                        <span>Métricas esenciales de atención</span>
+                                    </li>
+                                </ul>
+                                <button id="btn-select-piloto" onclick="selectSubscriptionPlan('piloto')" class="w-full mt-3.5 bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs transition">
+                                    Plan Activo Actual ✓
+                                </button>
+                            </div>
+
+                            <!-- Plan 2: Plan Básico ($12.990 mensuales) -->
+                            <div id="plan-card-basico" class="border border-slate-200 bg-slate-50/60 rounded-2xl p-4 relative transition-all">
+                                <span id="badge-plan-basico" class="hidden absolute -top-2.5 right-4 bg-[#0F294A] text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm">
+                                    Seleccionado
+                                </span>
+                                <div class="flex justify-between items-start gap-2 mb-2">
+                                    <div class="min-w-0">
+                                        <h4 class="font-extrabold text-slate-800 text-sm sm:text-base">Plan Básico</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5">Operación comercial estándar</p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <span class="text-lg sm:text-xl font-black text-[#0F294A]">$12.990</span>
+                                        <span class="block text-[10px] text-slate-600 font-bold">mensuales</span>
+                                    </div>
+                                </div>
+                                <ul class="text-xs text-slate-600 space-y-1.5 mt-3 pt-3 border-t border-slate-200">
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-[#0F294A] mt-0.5 shrink-0"></i>
+                                        <span>Gestión de puntos independientes</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-[#0F294A] mt-0.5 shrink-0"></i>
+                                        <span>Catálogo digital de beneficios</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-[#0F294A] mt-0.5 shrink-0"></i>
+                                        <span>Panel de indicadores comerciales y capacitación básica</span>
+                                    </li>
+                                </ul>
+                                <button id="btn-select-basico" onclick="selectSubscriptionPlan('basico')" class="w-full mt-3.5 bg-white border-2 border-[#0F294A] text-[#0F294A] hover:bg-[#0F294A] hover:text-white font-bold py-2.5 rounded-xl text-xs transition active:scale-95">
+                                    Seleccionar Plan Básico
+                                </button>
+                            </div>
+
+                            <!-- Plan 3: Plan Pro ($17.990 mensuales) -->
+                            <div id="plan-card-pro" class="border border-slate-200 bg-slate-50/60 rounded-2xl p-4 relative transition-all">
+                                <span id="badge-plan-pro" class="hidden absolute -top-2.5 right-4 bg-orange-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm">
+                                    Seleccionado
+                                </span>
+                                <div class="flex justify-between items-start gap-2 mb-2">
+                                    <div class="min-w-0">
+                                        <h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-1.5">
+                                            <span>Plan Pro</span>
+                                            <span class="bg-orange-100 text-orange-700 text-[9px] font-black px-1.5 py-0.5 rounded uppercase">Red Plus</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-500 mt-0.5">Crecimiento y alianzas vecinas</p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <span class="text-lg sm:text-xl font-black text-orange-600">$17.990</span>
+                                        <span class="block text-[10px] text-slate-600 font-bold">mensuales</span>
+                                    </div>
+                                </div>
+                                <ul class="text-xs text-slate-600 space-y-1.5 mt-3 pt-3 border-t border-slate-200">
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-orange-500 mt-0.5 shrink-0"></i>
+                                        <span>Todo lo del Plan Básico</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-orange-500 mt-0.5 shrink-0"></i>
+                                        <span>Red de promociones cruzadas entre comercios vecinos</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="ph-bold ph-check text-orange-500 mt-0.5 shrink-0"></i>
+                                        <span>Reportes avanzados de recompra y soporte prioritario</span>
+                                    </li>
+                                </ul>
+                                <button id="btn-select-pro" onclick="selectSubscriptionPlan('pro')" class="w-full mt-3.5 bg-white border-2 border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white font-bold py-2.5 rounded-xl text-xs transition active:scale-95">
+                                    Seleccionar Plan Pro
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- PESTAÑA 2: ESCANEAR QR (PANTALLA COMPLETA INDEPENDIENTE)   -->
+            <!-- ========================================================== -->
+            <section id="view-escanear" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex-col justify-between max-w-md mx-auto w-full h-full p-5 overflow-y-auto">
+                <!-- Barra Superior del Escáner con botón para volver -->
+                <div class="flex items-center justify-between pt-1 shrink-0">
+                    <button onclick="switchTab('inicio')" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition active:scale-95">
+                        <i class="ph-bold ph-arrow-left text-base"></i>
+                        <span>Volver a Inicio</span>
+                    </button>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Escáner QR</span>
+                </div>
+
+                <!-- Selector de Comercio + Visor Central -->
+                <div class="flex flex-col items-center justify-center my-auto text-center py-4">
+                    <h2 class="text-xl sm:text-2xl font-black mb-1.5">Registrar Compra Local</h2>
+                    <p class="text-slate-400 text-xs max-w-[270px] mb-4">
+                        Selecciona el comercio donde estás comprando para acreditar tus puntos independientes.
+                    </p>
+
+                    <!-- Selector de Comercio -->
+                    <div class="w-full max-w-[300px] mb-5 text-left">
+                        <label for="scan-merchant-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1.5">
+                            Comercio asociado:
+                        </label>
+                        <div class="relative">
+                            <select id="scan-merchant-select" class="w-full appearance-none bg-slate-900 border-2 border-emerald-500/60 text-white font-bold text-sm rounded-2xl px-4 py-3 pr-10 focus:outline-none focus:border-emerald-400">
+                                <option value="panaderia">Panadería San Francisco</option>
+                                <option value="minimarket">Minimarket El Trébol</option>
+                                <option value="carniceria">Carnicería Don Pepe</option>
+                                <option value="fruteria">Frutería El Valle</option>
+                            </select>
+                            <i class="ph-bold ph-caret-down text-emerald-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Simulador Visual de Cámara con Marco QR Animado -->
+                    <div class="scanner-frame flex items-center justify-center mb-4">
+                        <div class="scanner-corner tl"></div>
+                        <div class="scanner-corner tr"></div>
+                        <div class="scanner-corner bl"></div>
+                        <div class="scanner-corner br"></div>
+                        <div class="scanner-line"></div>
+                        <div class="flex flex-col items-center gap-2 text-slate-400/80">
+                            <i class="ph-light ph-qr-code text-7xl"></i>
+                            <span class="text-[10px] font-semibold tracking-wider uppercase text-emerald-400">Enfocando QR de caja...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones Inferiores de Simulación y Retorno -->
+                <div class="pb-3 space-y-2.5 shrink-0">
+                    <button onclick="simulatePurchaseScan()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-4 px-5 rounded-2xl shadow-[0_0_25px_rgba(16,185,129,0.45)] transition active:scale-95 flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <i class="ph-bold ph-qr-code text-xl"></i>
+                        <span>Simular Escaneo QR (+150 pts)</span>
+                    </button>
+                    <button onclick="switchTab('inicio')" class="w-full py-2.5 bg-white/5 hover:bg-white/10 rounded-xl text-slate-300 hover:text-white text-xs font-bold transition">
+                        Volver a Inicio
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- PESTAÑA 3: PERFIL (AVATAR SVG + DATOS + EDAD BORROSA)      -->
+            <!-- ========================================================== -->
+            <section id="view-perfil" class="hidden p-4 sm:p-5 fade-in w-full space-y-5">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 text-center relative overflow-hidden">
+                    <!-- Banner superior -->
+                    <div class="absolute top-0 left-0 w-full h-28 bg-gradient-to-r from-[#0F294A] via-[#1a4375] to-emerald-700"></div>
+                    
+                    <div class="relative z-10 pt-7">
+                        <!-- Avatar Vectorial SVG Profesional -->
+                        <div class="p-1.5 bg-white rounded-full inline-block mb-2.5 shadow-lg">
+                            <div class="w-24 h-24 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center">
+                                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Avatar de Gino Paredes">
+                                    <defs>
+                                        <linearGradient id="officeBgGrad" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#e0f2fe"/>
+                                            <stop offset="100%" stop-color="#bae6fd"/>
+                                        </linearGradient>
+                                        <linearGradient id="navySuitGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#0F294A"/>
+                                            <stop offset="100%" stop-color="#091a30"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Fondo oficina moderna con ventanales -->
+                                    <rect width="200" height="200" fill="url(#officeBgGrad)"/>
+                                    <rect x="16" y="18" width="46" height="92" rx="4" fill="#7dd3fc" opacity="0.45"/>
+                                    <rect x="138" y="18" width="46" height="92" rx="4" fill="#7dd3fc" opacity="0.45"/>
+                                    <line x1="16" y1="64" x2="62" y2="64" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+                                    <line x1="138" y1="64" x2="184" y2="64" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+                                    <!-- Traje ejecutivo azul marino -->
+                                    <path d="M30 200 C30 155, 62 141, 100 141 C138 141, 170 155, 170 200 Z" fill="url(#navySuitGrad)"/>
+                                    <!-- Solapas del traje -->
+                                    <polygon points="80,141 100,185 72,168" fill="#163a66"/>
+                                    <polygon points="120,141 100,185 128,168" fill="#163a66"/>
+                                    <!-- Camisa blanca -->
+                                    <polygon points="82,141 118,141 108,186 92,186" fill="#ffffff"/>
+                                    <!-- Corbata ejecutiva -->
+                                    <polygon points="96,145 104,145 107,188 100,196 93,188" fill="#F97316"/>
+                                    <!-- Cuello -->
+                                    <rect x="86" y="118" width="28" height="28" rx="10" fill="#e0ac8b"/>
+                                    <!-- Orejas -->
+                                    <ellipse cx="63" cy="92" rx="7" ry="12" fill="#d99b78"/>
+                                    <ellipse cx="137" cy="92" rx="7" ry="12" fill="#d99b78"/>
+                                    <!-- Rostro -->
+                                    <path d="M65 82 C65 54, 135 54, 135 82 C135 114, 122 132, 100 132 C78 132, 65 114, 65 82 Z" fill="#eab896"/>
+                                    <!-- Cabello corto ejecutivo -->
+                                    <path d="M64 80 C62 50, 82 40, 102 40 C124 40, 138 52, 136 80 C134 65, 122 57, 100 57 C78 57, 66 65, 64 80 Z" fill="#1e293b"/>
+                                    <!-- Cejas -->
+                                    <path d="M76 76 Q85 72 93 76" stroke="#1e293b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                                    <path d="M107 76 Q115 72 124 76" stroke="#1e293b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                                    <!-- Ojos -->
+                                    <circle cx="85" cy="85" r="3.5" fill="#1e293b"/>
+                                    <circle cx="115" cy="85" r="3.5" fill="#1e293b"/>
+                                    <circle cx="86" cy="84" r="1.1" fill="#ffffff"/>
+                                    <circle cx="116" cy="84" r="1.1" fill="#ffffff"/>
+                                    <!-- Nariz -->
+                                    <path d="M100 86 L97 100 Q100 103 104 100" stroke="#c68663" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <!-- Sonrisa -->
+                                    <path d="M87 111 Q100 120 113 111" stroke="#9a5b40" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Etiqueta Buyer Persona -->
+                        <div class="mb-2">
+                            <span class="inline-flex items-center gap-1 bg-[#0F294A] text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
+                                <i class="ph-fill ph-identification-badge text-emerald-400"></i>
+                                <span>Buyer Persona · Usuario Local</span>
+                            </span>
+                        </div>
+                        
+                        <h2 class="text-2xl font-black text-slate-800">Gino Paredes</h2>
+                        <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-0.5 break-all">GINO.PAREDES@correoaiep.cl</p>
+                        
+                        <div class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-bold mt-3">
+                            <i class="ph-fill ph-map-pin text-orange-500"></i>
+                            <span>Curicó, Región del Maule</span>
+                        </div>
+
+                        <!-- Campo Edad con Efecto Borroso Interactivo -->
+                        <div class="bg-slate-50 rounded-2xl p-4 mt-5 border border-slate-200/90 text-left">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] text-slate-400 font-extrabold uppercase tracking-wider">Edad</span>
+                                <span id="age-hint-badge" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Toca para revelar</span>
+                            </div>
+                            <div onclick="revelarEdad()" id="edad-container" class="py-1 cursor-pointer select-none">
+                                <p id="edad-texto" style="filter: blur(5px);" class="text-slate-800 text-sm font-bold cursor-pointer transition-all duration-300">
+                                    38 años (12/04/1988)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen de Puntos Acumulados por Local -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                            <i class="ph-fill ph-coins text-emerald-600 text-xl"></i>
+                            <span>Resumen de puntos por local</span>
+                        </h3>
+                        <span class="text-[11px] font-bold text-slate-400">Intransferibles</span>
+                    </div>
+                    <div id="profile-balances-list" class="space-y-2.5">
+                        <!-- Renderizado dinámicamente desde JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ============================================================== -->
+        <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (3 BOTONES)                  -->
+        <!-- ============================================================== -->
+        <nav class="bg-white border-t border-slate-200 px-6 py-2 flex justify-between items-center fixed bottom-0 left-0 right-0 max-w-md mx-auto w-full z-30 shadow-[0_-6px_20px_rgba(15,41,74,0.06)]">
+            <button onclick="switchTab('inicio')" id="nav-inicio" class="flex flex-col items-center text-[#0F294A] transition-colors w-20 py-1.5">
+                <i class="ph-fill ph-house text-2xl mb-0.5"></i>
+                <span class="text-[11px] font-extrabold">Inicio</span>
+            </button>
+            
+            <button onclick="switchTab('escanear')" id="nav-escanear" class="flex flex-col items-center text-slate-500 transition-colors w-24 py-1 relative -top-4">
+                <div class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-lg shadow-emerald-500/35 active:scale-95 transition-transform border-4 border-white">
+                    <i class="ph-bold ph-qr-code text-2xl"></i>
+                </div>
+                <span class="text-[11px] font-extrabold mt-1 text-slate-700">Escanear</span>
+            </button>
+            
+            <button onclick="switchTab('perfil')" id="nav-perfil" class="flex flex-col items-center text-slate-400 transition-colors w-20 py-1.5">
+                <i class="ph-regular ph-user text-2xl mb-0.5"></i>
+                <span class="text-[11px] font-bold">Perfil</span>
+            </button>
+        </nav>
+
+        <!-- ============================================================== -->
+        <!-- OVERLAY Y MODALES INTERACTIVOS                                 -->
+        <!-- ============================================================== -->
+        <div id="modal-overlay" onclick="handleOverlayClick(event)" class="hidden fixed inset-0 bg-slate-950/65 z-50 flex-col justify-end backdrop-blur-xs transition-opacity duration-300 opacity-0 max-w-md mx-auto">
+            
+            <!-- MODAL 1: DETALLE DE BENEFICIOS DEL COMERCIO (SALDO ESPECÍFICO) -->
+            <div id="modal-commerce-benefits" class="hidden bg-white w-full rounded-t-[2rem] p-5 sm:p-6 pb-8 shadow-2xl modal-sheet max-h-[82vh] flex-col relative">
+                <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-5 shrink-0"></div>
+                <button onclick="closeModals()" class="absolute top-5 right-5 bg-slate-100 hover:bg-slate-200 p-2 rounded-full text-slate-600 active:scale-95 transition" aria-label="Cerrar modal">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+
+                <!-- Info del Comercio -->
+                <div class="flex items-center gap-3.5 mb-4 pr-8 shrink-0">
+                    <div id="modal-biz-icon-box" class="p-3.5 rounded-2xl shrink-0">
+                        <i id="modal-biz-icon" class="ph-fill ph-storefront text-3xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="modal-biz-name" class="text-lg sm:text-xl font-black text-slate-800 leading-tight truncate">Comercio</h3>
+                        <p id="modal-biz-category" class="text-xs font-medium text-slate-500 mt-0.5 truncate">Rubro local</p>
+                    </div>
+                </div>
+
+                <!-- Saldo Específico de ESTE Comercio dentro del Modal -->
+                <div class="bg-[#0F294A] text-white rounded-2xl px-4 py-3 mb-4 flex items-center justify-between shrink-0 shadow-sm">
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300">Saldo exclusivo en este local</span>
+                        <span id="modal-biz-sublabel" class="text-xs text-slate-300">Puntos independientes</span>
+                    </div>
+                    <span class="text-xl font-black text-white"><span id="modal-client-balance">600</span> pts</span>
+                </div>
+
+                <h4 class="font-extrabold text-slate-700 mb-3 uppercase text-[11px] tracking-wider shrink-0">Beneficios y Recompensas Disponibles</h4>
+                
+                <!-- Lista de Beneficios Canjeables -->
+                <div id="modal-benefits-container" class="flex-1 overflow-y-auto space-y-3 pr-0.5">
+                    <!-- Inyectado dinámicamente por JS -->
+                </div>
+            </div>
+
+            <!-- MODAL 2: AGREGAR O EDITAR BENEFICIO (MODO COMERCIO) -->
+            <div id="modal-reward-form" class="hidden bg-white w-full rounded-t-[2rem] p-5 sm:p-6 pb-8 shadow-2xl modal-sheet relative">
+                <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-5"></div>
+                <button onclick="closeModals()" class="absolute top-5 right-5 bg-slate-100 hover:bg-slate-200 p-2 rounded-full text-slate-600 active:scale-95 transition" aria-label="Cerrar formulario">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+
+                <h3 id="reward-form-title" class="text-xl font-black text-slate-800 mb-5 flex items-center gap-2">
+                    <i class="ph-fill ph-gift text-orange-500"></i>
+                    <span>Nuevo Beneficio</span>
+                </h3>
+
+                <form onsubmit="saveMerchantReward(event)" class="space-y-4">
+                    <input type="hidden" id="reward-edit-id" value="">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Nombre del beneficio</label>
+                        <input type="text" id="reward-input-title" required placeholder="Ej. 1 kg de pan amasado gratis" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Puntos requeridos</label>
+                        <input type="number" id="reward-input-points" required min="50" step="10" placeholder="Ej. 450" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Descripción</label>
+                        <input type="text" id="reward-input-desc" required placeholder="Ej. Válido de lunes a viernes en mostrador" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] font-medium">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-2xl py-3.5 mt-2 transition active:scale-95 flex justify-center items-center gap-2 shadow-lg shadow-emerald-600/25">
+                        <i class="ph-bold ph-check-circle text-xl"></i>
+                        <span id="reward-form-submit-text">Guardar Beneficio</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- NOTIFICACIÓN TOAST PERSONALIZADA (SIN ALERT)                   -->
+        <!-- ============================================================== -->
+        <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none z-[70] w-[90%] max-w-[360px] transform -translate-y-4 border border-white/10">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-2xl text-emerald-400 shrink-0"></i>
+            <span id="toast-message" class="text-xs sm:text-sm font-bold leading-snug">Operación exitosa</span>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // DATOS DE COMERCIOS Y SALDOS INDEPENDIENTES POR LOCAL
+        // =========================================================================
+        let currentMode = 'cliente';
+        let activeMerchantId = null;
+
+        const merchantsData = [
+            {
+                id: 'panaderia',
+                name: 'Panadería San Francisco',
+                category: 'Panadería artesanal y pastelería',
+                points: 600,
+                icon: 'ph-bread',
+                iconColor: 'text-orange-600',
+                iconBg: 'bg-orange-100',
+                accentDot: 'bg-orange-400',
+                benefits: [
+                    { id: 'b1', title: '1 kg de Pan Marraqueta o Hallulla', desc: 'Canjeable 1 vez por día en mostrador', points: 500 },
+                    { id: 'b2', title: 'Descuento 15% en Pastelería', desc: 'Tope máximo $3.000 por boleta', points: 400 },
+                    { id: 'b3', title: 'Torta Hojarasca Manjar (8 pers.)', desc: 'Elaboración artesanal del día', points: 850 }
+                ]
+            },
+            {
+                id: 'minimarket',
+                name: 'Minimarket El Trébol',
+                category: 'Abarrotes, bebidas y lácteos',
+                points: 250,
+                icon: 'ph-basket',
+                iconColor: 'text-emerald-600',
+                iconBg: 'bg-emerald-100',
+                accentDot: 'bg-emerald-400',
+                benefits: [
+                    { id: 'b4', title: 'Bebida 1.5L Retornable', desc: 'Línea tradicional en envase retornable', points: 200 },
+                    { id: 'b5', title: 'Bono $2.000 en Abarrotes', desc: 'Aplicable en compras sobre $10.000', points: 500 }
+                ]
+            },
+            {
+                id: 'carniceria',
+                name: 'Carnicería Don Pepe',
+                category: 'Cortes nacionales y embutidos',
+                points: 200,
+                icon: 'ph-knife',
+                iconColor: 'text-rose-600',
+                iconBg: 'bg-rose-100',
+                accentDot: 'bg-rose-400',
+                benefits: [
+                    { id: 'b6', title: 'Pack 4 Prietas o Longanizas', desc: 'Elaboración propia de la zona', points: 200 },
+                    { id: 'b7', title: '1 kg Longaniza Artesanal', desc: 'Receta tradicional curicana', points: 650 }
+                ]
+            },
+            {
+                id: 'fruteria',
+                name: 'Frutería El Valle',
+                category: 'Frutas y verduras frescas del Maule',
+                points: 200,
+                icon: 'ph-orange-slice',
+                iconColor: 'text-amber-600',
+                iconBg: 'bg-amber-100',
+                accentDot: 'bg-amber-400',
+                benefits: [
+                    { id: 'b8', title: 'Malla 1 kg Naranjas o Manzanas', desc: 'Cosecha fresca de temporada', points: 180 },
+                    { id: 'b9', title: 'Canasta Mixta de Verduras', desc: 'Incluye papas, tomates y lechuga', points: 450 }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // UTILIDADES Y ACTUALIZACIÓN DE INTERFAZ
+        // =========================================================================
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function refreshAllBalancesUI() {
+            renderClientBalancesSummary();
+            renderMerchantCards();
+            renderProfileBalancesList();
+
+            if (activeMerchantId) {
+                const activeMerchant = merchantsData.find(m => m.id === activeMerchantId);
+                if (activeMerchant) {
+                    const modalBal = document.getElementById('modal-client-balance');
+                    if (modalBal) modalBal.innerText = formatNumber(activeMerchant.points);
+                }
+            }
+        }
+
+        // Tarjeta Resumen de Saldos Independientes en Inicio (Modo Cliente)
+        function renderClientBalancesSummary() {
+            const container = document.getElementById('client-balances-summary');
+            container.innerHTML = '';
+
+            merchantsData.forEach(merchant => {
+                const box = document.createElement('div');
+                box.onclick = () => openCommerceModal(merchant.id);
+                box.className = 'bg-white/10 hover:bg-white/15 border border-white/10 rounded-2xl p-3 cursor-pointer transition active:scale-95';
+                box.innerHTML = `
+                    <div class="flex items-center gap-1.5 mb-1">
+                        <span class="w-2 h-2 rounded-full ${merchant.accentDot} shrink-0"></span>
+                        <p class="text-[11px] font-semibold text-slate-200 truncate">${merchant.name}</p>
+                    </div>
+                    <p class="text-lg sm:text-xl font-black text-white leading-tight">
+                        ${formatNumber(merchant.points)} <span class="text-xs font-bold text-emerald-300">pts</span>
+                    </p>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        // Tarjetas de Comercios en tu Sector (Modo Cliente)
+        function renderMerchantCards() {
+            const container = document.getElementById('merchant-cards-list');
+            container.innerHTML = '';
+
+            merchantsData.forEach(merchant => {
+                const count = merchant.benefits.length;
+                const card = document.createElement('div');
+                card.onclick = () => openCommerceModal(merchant.id);
+                card.className = 'bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-3.5 cursor-pointer hover:border-[#0F294A]/40 hover:shadow-md transition active:scale-[0.98]';
+                card.innerHTML = `
+                    <div class="${merchant.iconBg} ${merchant.iconColor} p-3.5 rounded-2xl shrink-0">
+                        <i class="ph-fill ${merchant.icon} text-2xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-extrabold text-slate-800 text-sm sm:text-base truncate">${merchant.name}</h4>
+                            <span class="bg-[#0F294A]/10 text-[#0F294A] text-[11px] font-black px-2 py-0.5 rounded-lg shrink-0">
+                                ${formatNumber(merchant.points)} pts
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${merchant.category}</p>
+                        <div class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                            <i class="ph-fill ph-tag"></i>
+                            <span>${count} ${count === 1 ? 'beneficio disponible' : 'beneficios disponibles'}</span>
+                        </div>
+                    </div>
+                    <i class="ph-bold ph-caret-right text-slate-300 text-lg shrink-0"></i>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Resumen de Puntos por Local en la Vista Perfil
+        function renderProfileBalancesList() {
+            const container = document.getElementById('profile-balances-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            merchantsData.forEach(merchant => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-2xl px-3.5 py-2.5';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="${merchant.iconBg} ${merchant.iconColor} p-2 rounded-xl shrink-0">
+                            <i class="ph-fill ${merchant.icon} text-base"></i>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-700 truncate">${merchant.name}</span>
+                    </div>
+                    <span class="text-sm font-black text-[#0F294A] shrink-0">${formatNumber(merchant.points)} pts</span>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Lista Editable de Recompensas en Modo Comercio (Panadería San Francisco)
+        function renderMerchantRewards() {
+            const panaderia = merchantsData.find(m => m.id === 'panaderia');
+            const list = document.getElementById('merchant-rewards-list');
+            const countBadge = document.getElementById('merchant-rewards-count');
+            
+            list.innerHTML = '';
+            countBadge.innerText = `${panaderia.benefits.length} ${panaderia.benefits.length === 1 ? 'activa' : 'activas'}`;
+
+            panaderia.benefits.forEach(benefit => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 fade-in';
+                li.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <p class="font-extrabold text-slate-800 text-sm truncate">${benefit.title}</p>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${benefit.desc}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="bg-[#0F294A]/10 text-[#0F294A] font-black px-2.5 py-1.5 rounded-xl text-xs">${formatNumber(benefit.points)} pts</span>
+                        <button onclick="openRewardFormModal('${benefit.id}')" class="p-2 bg-white hover:bg-slate-100 text-slate-600 rounded-xl border border-slate-200 transition active:scale-90" title="Editar beneficio" aria-label="Editar beneficio">
+                            <i class="ph-bold ph-pencil-simple text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // =========================================================================
+        // NAVEGACIÓN AISLADA ENTRE PESTAÑAS (INICIO, ESCANEAR, PERFIL)
+        // =========================================================================
+        function switchTab(tabId) {
+            const viewInicio = document.getElementById('view-inicio');
+            const viewEscanear = document.getElementById('view-escanear');
+            const viewPerfil = document.getElementById('view-perfil');
+            const header = document.getElementById('main-header');
+            const toggleContainer = document.getElementById('mode-toggle-container');
+
+            // Aislar completamente todas las vistas (ocultar con display: none / clase hidden)
+            viewInicio.classList.add('hidden');
+            viewPerfil.classList.add('hidden');
+            viewEscanear.classList.add('hidden');
+            viewEscanear.classList.remove('flex');
+
+            if (tabId === 'escanear') {
+                // Abrir Escáner como vista independiente a pantalla completa
+                viewEscanear.classList.remove('hidden');
+                viewEscanear.classList.add('flex');
+                return;
+            }
+
+            // Mostrar cabecera en Inicio y Perfil
+            header.classList.remove('hidden');
+
+            if (tabId === 'inicio') {
+                viewInicio.classList.remove('hidden');
+                toggleContainer.classList.remove('hidden');
+                toggleContainer.classList.add('flex');
+            } else if (tabId === 'perfil') {
+                viewPerfil.classList.remove('hidden');
+                toggleContainer.classList.add('hidden');
+                toggleContainer.classList.remove('flex');
+                renderProfileBalancesList();
+            }
+
+            // Actualizar estilos de botones de navegación inferior
+            const navInicio = document.getElementById('nav-inicio');
+            const navPerfil = document.getElementById('nav-perfil');
+
+            navInicio.className = 'flex flex-col items-center text-slate-400 transition-colors w-20 py-1.5';
+            navInicio.querySelector('i').className = 'ph-regular ph-house text-2xl mb-0.5';
+            navInicio.querySelector('span').className = 'text-[11px] font-bold';
+
+            navPerfil.className = 'flex flex-col items-center text-slate-400 transition-colors w-20 py-1.5';
+            navPerfil.querySelector('i').className = 'ph-regular ph-user text-2xl mb-0.5';
+            navPerfil.querySelector('span').className = 'text-[11px] font-bold';
+
+            if (tabId === 'inicio') {
+                navInicio.className = 'flex flex-col items-center text-[#0F294A] transition-colors w-20 py-1.5';
+                navInicio.querySelector('i').className = 'ph-fill ph-house text-2xl mb-0.5';
+                navInicio.querySelector('span').className = 'text-[11px] font-extrabold';
+            } else if (tabId === 'perfil') {
+                navPerfil.className = 'flex flex-col items-center text-[#0F294A] transition-colors w-20 py-1.5';
+                navPerfil.querySelector('i').className = 'ph-fill ph-user text-2xl mb-0.5';
+                navPerfil.querySelector('span').className = 'text-[11px] font-extrabold';
+            }
+        }
+
+        // =========================================================================
+        // CAMBIO DE MODO: CLIENTE vs COMERCIO
+        // =========================================================================
+        function switchMode(mode) {
+            currentMode = mode;
+            const panelCliente = document.getElementById('panel-cliente');
+            const panelComercio = document.getElementById('panel-comercio');
+            const btnCliente = document.getElementById('btn-mode-cliente');
+            const btnComercio = document.getElementById('btn-mode-comercio');
+
+            const activeClasses = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-white text-[#0F294A] shadow-sm flex items-center justify-center gap-1.5';
+            const inactiveClasses = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-300 hover:text-white flex items-center justify-center gap-1.5';
+
+            if (mode === 'cliente') {
+                panelCliente.classList.remove('hidden');
+                panelComercio.classList.add('hidden');
+                btnCliente.className = activeClasses;
+                btnComercio.className = inactiveClasses;
+            } else {
+                panelCliente.classList.add('hidden');
+                panelComercio.classList.remove('hidden');
+                btnComercio.className = activeClasses;
+                btnCliente.className = inactiveClasses;
+            }
+        }
+
+        // =========================================================================
+        // MODAL DETALLE DE COMERCIO Y CANJE EXCLUSIVO DE SALDO POR LOCAL
+        // =========================================================================
+        function openCommerceModal(merchantId) {
+            activeMerchantId = merchantId;
+            const merchant = merchantsData.find(m => m.id === merchantId);
+            if (!merchant) return;
+
+            document.getElementById('modal-biz-name').innerText = merchant.name;
+            document.getElementById('modal-biz-category').innerText = merchant.category;
+            document.getElementById('modal-client-balance').innerText = formatNumber(merchant.points);
+
+            const iconBox = document.getElementById('modal-biz-icon-box');
+            const iconEl = document.getElementById('modal-biz-icon');
+            iconBox.className = `${merchant.iconBg} ${merchant.iconColor} p-3.5 rounded-2xl shrink-0`;
+            iconEl.className = `ph-fill ${merchant.icon} text-3xl`;
+
+            renderModalBenefitsList(merchant);
+
+            const overlay = document.getElementById('modal-overlay');
+            const sheet = document.getElementById('modal-commerce-benefits');
+            
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            sheet.classList.remove('hidden');
+            sheet.classList.add('flex');
+
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                sheet.classList.add('active');
+            }, 15);
+        }
+
+        function renderModalBenefitsList(merchant) {
+            const container = document.getElementById('modal-benefits-container');
+            container.innerHTML = '';
+
+            merchant.benefits.forEach(benefit => {
+                // Validar EXCLUSIVAMENTE contra los puntos acumulados en este comercio específico
+                const canAfford = merchant.points >= benefit.points;
+                const item = document.createElement('div');
+                item.className = 'border border-slate-200 rounded-2xl p-4 bg-slate-50/70 flex flex-col gap-3';
+                item.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <div class="min-w-0">
+                            <h5 class="font-extrabold text-slate-800 text-sm sm:text-base leading-snug">${benefit.title}</h5>
+                            <p class="text-xs text-slate-500 mt-0.5">${benefit.desc}</p>
+                        </div>
+                        <span class="bg-[#0F294A] text-white font-black px-3 py-1 rounded-xl text-xs shrink-0">${formatNumber(benefit.points)} pts</span>
+                    </div>
+                    <button onclick="redeemBenefit('${merchant.id}', '${benefit.id}')" 
+                        ${!canAfford ? 'disabled' : ''}
+                        class="w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 ${
+                            canAfford 
+                            ? 'bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 shadow-sm' 
+                            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        }">
+                        <i class="ph-bold ${canAfford ? 'ph-ticket' : 'ph-lock-simple'}"></i>
+                        <span>${canAfford ? 'Canjear Beneficio' : `Te faltan ${formatNumber(benefit.points - merchant.points)} pts en este local`}</span>
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function redeemBenefit(merchantId, benefitId) {
+            const merchant = merchantsData.find(m => m.id === merchantId);
+            if (!merchant) return;
+            const benefit = merchant.benefits.find(b => b.id === benefitId);
+            if (!benefit) return;
+
+            if (merchant.points < benefit.points) {
+                showToast(`Saldo insuficiente en ${merchant.name}. Necesitas ${formatNumber(benefit.points)} pts.`, 'error');
+                return;
+            }
+
+            // Descontar puntos EXCLUSIVAMENTE del saldo de este comercio
+            merchant.points -= benefit.points;
+            refreshAllBalancesUI();
+            renderModalBenefitsList(merchant);
+
+            showToast(`¡Canjeaste "${benefit.title}"! Se descontaron ${formatNumber(benefit.points)} pts en ${merchant.name}.`, 'success');
+        }
+
+        // =========================================================================
+        // MODAL AGREGAR / EDITAR BENEFICIO (MODO COMERCIO)
+        // =========================================================================
+        function openRewardFormModal(benefitId = null) {
+            const panaderia = merchantsData.find(m => m.id === 'panaderia');
+            const titleEl = document.getElementById('reward-form-title').querySelector('span');
+            const submitTextEl = document.getElementById('reward-form-submit-text');
+            const idInput = document.getElementById('reward-edit-id');
+            const nameInput = document.getElementById('reward-input-title');
+            const pointsInput = document.getElementById('reward-input-points');
+            const descInput = document.getElementById('reward-input-desc');
+
+            if (benefitId) {
+                const existing = panaderia.benefits.find(b => b.id === benefitId);
+                if (existing) {
+                    titleEl.innerText = 'Editar Beneficio';
+                    submitTextEl.innerText = 'Actualizar Beneficio';
+                    idInput.value = existing.id;
+                    nameInput.value = existing.title;
+                    pointsInput.value = existing.points;
+                    descInput.value = existing.desc;
+                }
+            } else {
+                titleEl.innerText = 'Nuevo Beneficio';
+                submitTextEl.innerText = 'Guardar Beneficio';
+                idInput.value = '';
+                nameInput.value = '';
+                pointsInput.value = '';
+                descInput.value = '';
+            }
+
+            const overlay = document.getElementById('modal-overlay');
+            const sheet = document.getElementById('modal-reward-form');
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            sheet.classList.remove('hidden');
+
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                sheet.classList.add('active');
+            }, 15);
+        }
+
+        function saveMerchantReward(event) {
+            event.preventDefault();
+            const panaderia = merchantsData.find(m => m.id === 'panaderia');
+            const editId = document.getElementById('reward-edit-id').value;
+            const title = document.getElementById('reward-input-title').value.trim();
+            const points = parseInt(document.getElementById('reward-input-points').value, 10);
+            const desc = document.getElementById('reward-input-desc').value.trim();
+
+            if (!title || !desc || isNaN(points) || points <= 0) return;
+
+            if (editId) {
+                const target = panaderia.benefits.find(b => b.id === editId);
+                if (target) {
+                    target.title = title;
+                    target.points = points;
+                    target.desc = desc;
+                }
+                showToast('Recompensa actualizada en Panadería San Francisco', 'success');
+            } else {
+                panaderia.benefits.push({
+                    id: 'b_' + Date.now(),
+                    title: title,
+                    points: points,
+                    desc: desc
+                });
+                showToast('Nueva recompensa agregada al catálogo del local', 'success');
+            }
+
+            renderMerchantRewards();
+            renderMerchantCards();
+            closeModals();
+        }
+
+        // =========================================================================
+        // SELECCIÓN INTERACTIVA DE PLANES EN MODO COMERCIO
+        // =========================================================================
+        function selectSubscriptionPlan(planKey) {
+            const plans = {
+                piloto: {
+                    card: document.getElementById('plan-card-piloto'),
+                    badge: document.getElementById('badge-plan-piloto'),
+                    btn: document.getElementById('btn-select-piloto'),
+                    activeCardClass: 'border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-4 relative transition-all',
+                    badgeText: 'Plan Actual Piloto',
+                    badgeClass: 'absolute -top-2.5 right-4 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm',
+                    activeBtnText: 'Plan Activo Actual ✓',
+                    activeBtnClass: 'w-full mt-3.5 bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs transition',
+                    inactiveBtnText: 'Volver a Plan Piloto ($0/mes)',
+                    inactiveBtnClass: 'w-full mt-3.5 bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold py-2 rounded-xl text-xs transition active:scale-95',
+                    toastMsg: 'Plan Validación / Piloto ($0/mes) seleccionado.'
+                },
+                basico: {
+                    card: document.getElementById('plan-card-basico'),
+                    badge: document.getElementById('badge-plan-basico'),
+                    btn: document.getElementById('btn-select-basico'),
+                    activeCardClass: 'border-2 border-[#0F294A] bg-indigo-50/40 rounded-2xl p-4 relative transition-all',
+                    badgeText: 'Plan Seleccionado',
+                    badgeClass: 'absolute -top-2.5 right-4 bg-[#0F294A] text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm',
+                    activeBtnText: 'Plan Básico Seleccionado ✓',
+                    activeBtnClass: 'w-full mt-3.5 bg-[#0F294A] text-white font-bold py-2.5 rounded-xl text-xs transition',
+                    inactiveBtnText: 'Seleccionar Plan Básico',
+                    inactiveBtnClass: 'w-full mt-3.5 bg-white border-2 border-[#0F294A] text-[#0F294A] hover:bg-[#0F294A] hover:text-white font-bold py-2.5 rounded-xl text-xs transition active:scale-95',
+                    toastMsg: 'Has seleccionado el Plan Básico ($12.990 mensuales).'
+                },
+                pro: {
+                    card: document.getElementById('plan-card-pro'),
+                    badge: document.getElementById('badge-plan-pro'),
+                    btn: document.getElementById('btn-select-pro'),
+                    activeCardClass: 'border-2 border-orange-500 bg-orange-50/40 rounded-2xl p-4 relative transition-all',
+                    badgeText: 'Plan Seleccionado',
+                    badgeClass: 'absolute -top-2.5 right-4 bg-orange-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm',
+                    activeBtnText: 'Plan Pro Seleccionado ✓',
+                    activeBtnClass: 'w-full mt-3.5 bg-orange-500 text-white font-bold py-2.5 rounded-xl text-xs transition',
+                    inactiveBtnText: 'Seleccionar Plan Pro',
+                    inactiveBtnClass: 'w-full mt-3.5 bg-white border-2 border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white font-bold py-2.5 rounded-xl text-xs transition active:scale-95',
+                    toastMsg: 'Has seleccionado el Plan Pro ($17.990 mensuales) con promociones cruzadas.'
+                }
+            };
+
+            Object.keys(plans).forEach(key => {
+                const item = plans[key];
+                if (key === planKey) {
+                    item.card.className = item.activeCardClass;
+                    item.badge.innerText = item.badgeText;
+                    item.badge.className = item.badgeClass;
+                    item.btn.innerText = item.activeBtnText;
+                    item.btn.className = item.activeBtnClass;
+                } else {
+                    item.card.className = 'border border-slate-200 bg-slate-50/60 rounded-2xl p-4 relative transition-all';
+                    item.badge.className = 'hidden';
+                    item.btn.innerText = item.inactiveBtnText;
+                    item.btn.className = item.inactiveBtnClass;
+                }
+            });
+
+            showToast(plans[planKey].toastMsg, 'success');
+        }
+
+        // =========================================================================
+        // CIERRE DE MODALES
+        // =========================================================================
+        function handleOverlayClick(e) {
+            if (e.target.id === 'modal-overlay') {
+                closeModals();
+            }
+        }
+
+        function closeModals() {
+            const overlay = document.getElementById('modal-overlay');
+            const sheetBenefits = document.getElementById('modal-commerce-benefits');
+            const sheetForm = document.getElementById('modal-reward-form');
+
+            overlay.classList.add('opacity-0');
+            sheetBenefits.classList.remove('active');
+            sheetForm.classList.remove('active');
+
+            setTimeout(() => {
+                overlay.classList.remove('flex');
+                overlay.classList.add('hidden');
+                sheetBenefits.classList.add('hidden');
+                sheetBenefits.classList.remove('flex');
+                sheetForm.classList.add('hidden');
+                activeMerchantId = null;
+            }, 280);
+        }
+
+        // =========================================================================
+        // SIMULACIÓN DE ESCANEO QR (+150 PTS EN EL COMERCIO SELECCIONADO)
+        // =========================================================================
+        function simulatePurchaseScan() {
+            const selectedId = document.getElementById('scan-merchant-select').value;
+            const merchant = merchantsData.find(m => m.id === selectedId);
+            if (!merchant) return;
+
+            merchant.points += 150;
+            refreshAllBalancesUI();
+
+            showToast(`¡+150 pts acreditados exclusivamente en ${merchant.name}!`, 'success');
+            setTimeout(() => {
+                switchTab('inicio');
+            }, 850);
+        }
+
+        // =========================================================================
+        // INTERACCIÓN DE EDAD BORROSA EN PERFIL (GINO PAREDES)
+        // =========================================================================
+        function revelarEdad() {
+            const texto = document.getElementById('edad-texto');
+            const badge = document.getElementById('age-hint-badge');
+            const container = document.getElementById('edad-container');
+
+            texto.style.filter = 'none';
+            texto.classList.remove('text-slate-800', 'cursor-pointer');
+            texto.classList.add('text-rose-600', 'font-bold');
+            texto.innerText = 'Perdón, no tenemos acceso a esta información aún';
+
+            badge.innerText = 'Dato protegido';
+            badge.className = 'text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md';
+            container.classList.remove('cursor-pointer');
+            container.onclick = null;
+        }
+
+        // =========================================================================
+        // SISTEMA DE NOTIFICACIONES TOAST PERSONALIZADAS (SIN ALERT)
+        // =========================================================================
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.innerText = message;
+
+            if (type === 'error') {
+                iconEl.className = 'ph-fill ph-warning-circle text-2xl text-rose-400 shrink-0';
+            } else if (type === 'info') {
+                iconEl.className = 'ph-fill ph-info text-2xl text-sky-400 shrink-0';
+            } else {
+                iconEl.className = 'ph-fill ph-check-circle text-2xl text-emerald-400 shrink-0';
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // INICIALIZACIÓN
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshAllBalancesUI();
+            renderMerchantRewards();
+            switchTab('inicio');
+        });
+    </script>
+</body>
+</html>
